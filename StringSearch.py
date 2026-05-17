@@ -1,8 +1,8 @@
 from manim import *
 
 # Define Text and Pattern
-TEXT_STR = "ABABDABACD"
-PATTERN_STR = "ABACD"
+TEXT_STR = "abc1*abc1*abc2"
+PATTERN_STR = "abc1*abc2"
 
 # Create Text Grid
 TEXT_GRID = VGroup(*[Square(side_length=0.6) for _ in TEXT_STR]).arrange(RIGHT, buff=0.1)
@@ -65,12 +65,7 @@ class NaiveAnimation(StringSearchScene):
 
         self.naive_search(TEXT_STR, PATTERN_STR, TEXT_GRID, PATTERN_GRID, PATTERN_GROUP)
 
-        # Clear Naive setup for KMP
-        self.play(
-            FadeOut(TEXT_GROUP), FadeOut(PATTERN_GROUP), 
-            FadeOut(TEXT_LABEL), FadeOut(PATTERN_LABEL),
-            FadeOut(naive_title)
-        )
+        self.play(FadeOut(*self.mobjects))
 
     def naive_search(self, text, pattern, text_grid, pattern_grid, pattern_group):
 
@@ -78,6 +73,8 @@ class NaiveAnimation(StringSearchScene):
             for j in range(len(pattern)):
                 MATCH = text[i+j] == pattern[j]
                 self.highlight_match(text_grid, pattern_grid, i+j, j, MATCH)
+                if not MATCH:
+                    break
 
             self.wait(0.5)
             self.reset_colors(text_grid, pattern_grid)
