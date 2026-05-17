@@ -99,44 +99,72 @@ class KMPAnimation(StringSearchScene):
         self.play(FadeIn(TEXT_GROUP), FadeIn(PATTERN_GROUP), FadeIn(TEXT_LABEL), FadeIn(PATTERN_LABEL))
 
         # Show the LPS (Longest Prefix Suffix) / Failure Function table
-        lps_title = Text("LPS Table for 'ABACD':", font_size=18).next_to(PATTERN_GROUP, DOWN, buff=0.4, aligned_edge=LEFT)
+        lps_title = Text(f"LPS Table for '{PATTERN_STR}':", font_size=18).next_to(PATTERN_GROUP, DOWN, buff=0.4, aligned_edge=LEFT)
+
+        _lps = self.make_lps(PATTERN_STR)
         lps_table = MobjectTable(
-            [[Text("A"), Text("B"), Text("A"), Text("C"), Text("D")],
-             [Text("0"), Text("0"), Text("1"), Text("0"), Text("0")]],
+                [list(map(Text, PATTERN_STR)),
+                 list(map(lambda x: Text(str(x)), _lps))
+                 ],
             row_labels=[Text("Char"), Text("LPS")],
             include_outer_lines=True
         ).scale(0.4).next_to(lps_title, RIGHT, buff=0.4)
-        
         self.play(FadeIn(lps_title), FadeIn(lps_table))
         self.wait(1)
 
-        # Step 0: Match A, B, A, Mismatch at index 3 (B vs C)
-        self.highlight_match(TEXT_GRID, PATTERN_GRID, 0, 0, True)
-        self.highlight_match(TEXT_GRID, PATTERN_GRID, 1, 1, True)
-        self.highlight_match(TEXT_GRID, PATTERN_GRID, 2, 2, True)
-        self.highlight_match(TEXT_GRID, PATTERN_GRID, 3, 3, False)
-        self.wait(1)
+        self.kmp_search(TEXT_STR, PATTERN_STR, TEXT_GRID, PATTERN_GRID, PATTERN_GROUP)
 
+        """
         # KMP Logic Explanation
         explanation = Text("Mismatch at pattern[3] ('C'). LPS[2] = 1.\nShift pattern to align prefix with matched suffix!", 
                            font_size=16, color=ORANGE).to_edge(DOWN, buff=0.5)
         self.play(Write(explanation))
         self.wait(2)
+        """
 
-        self.reset_colors(TEXT_GRID, PATTERN_GRID)
-        
-        # Smart Shift: KMP skips the redundant check. 
-        # Instead of shifting by 1, it shifts by (mismatched_index - LPS[mismatched_index - 1]) -> 3 - 1 = 2 slots.
-        self.play(
-            PATTERN_GROUP.animate.shift(RIGHT * (STEP_WIDTH * 2)),
-            FadeOut(explanation)
-        )
-
-        # Now check after smart shift: Text index 3 ('B') vs Pattern index 1 ('B')
-        self.highlight_match(TEXT_GRID, PATTERN_GRID, 3, 1, True)
-        self.wait(1)
-        self.reset_colors(TEXT_GRID, PATTERN_GRID)
-        
         # End scene gracefully
         self.play(FadeOut(*self.mobjects))
 
+    def make_lps(self, pattern):
+        lps = [0]*len(pattern)
+        longest = 0
+        i = 1
+        while i < len(pattern):
+            if pattern[i] == pattern[longest]:
+                longest += 1
+                lps[i] = longest
+                i += 1
+            else:
+                if longest != 0:
+                    longest = lps[longest - 1]
+                else:
+                    lps[i] = 0
+                    i += 1
+        return lps
+    def kmp_search(self, text, pattern, text_grid, pattern_grid, pattern_group):
+        lps = self.make_lps(pattern)
+
+        i = 0
+        j = 0
+        while i < len(text):
+            
+            if text[i] == pattern[j]:
+                self.highlight_match(text_grid, pattern_grid, i, j, True)
+
+                i += 1
+                j += 1
+
+                if j == len(pattern):
+                    self.wait(2)
+                    return 
+
+            else:
+                self.highlight_match(text_grid, pattern_grid, i, j, False)
+                _j = j
+                if j != 0:
+                    j = lps[j-1]
+                    self.play(pattern_group.animate.shift(RIGHT * STEP_WIDTH * (_j - j)))
+                else:
+                    i += 1
+                    self.play(pattern_group.animate.shift(RIGHT * STEP_WIDTH))
+                self.reset_colors(text_grid, pattern_grid)
