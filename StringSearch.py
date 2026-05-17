@@ -62,33 +62,8 @@ class NaiveAnimation(StringSearchScene):
         self.wait(1)
 
         # Naive Simulation steps to show
-        # Shift 0: Match A, B, A, Mismatch B vs C
-        self.highlight_match(TEXT_GRID, PATTERN_GRID, 0, 0, True)
-        self.highlight_match(TEXT_GRID, PATTERN_GRID, 1, 1, True)
-        self.highlight_match(TEXT_GRID, PATTERN_GRID, 2, 2, True)
-        self.highlight_match(TEXT_GRID, PATTERN_GRID, 3, 3, False) 
-        self.wait(1)
-        
-        # Reset colors
-        self.reset_colors(TEXT_GRID, PATTERN_GRID)
 
-        # Naive shifts by exactly 1 position
-        self.play(PATTERN_GROUP.animate.shift(RIGHT * STEP_WIDTH))
-        
-        # Shift 1: Mismatch immediately (B vs A)
-        self.highlight_match(TEXT_GRID, PATTERN_GRID, 1, 0, False)
-        self.wait(0.5)
-        self.reset_colors(TEXT_GRID, PATTERN_GRID)
-
-        # Naive shifts by 1 position again
-        self.play(PATTERN_GROUP.animate.shift(RIGHT * STEP_WIDTH))
-
-        # Shift 2: Mismatch immediately (A vs A, B vs B, D vs A -> Mismatch)
-        self.highlight_match(TEXT_GRID, PATTERN_GRID, 2, 0, True)
-        self.highlight_match(TEXT_GRID, PATTERN_GRID, 3, 1, True)
-        self.highlight_match(TEXT_GRID, PATTERN_GRID, 4, 2, False)
-        self.wait(0.5)
-        self.reset_colors(TEXT_GRID, PATTERN_GRID)
+        self.naive_search(TEXT_STR, PATTERN_STR, TEXT_GRID, PATTERN_GRID, PATTERN_GROUP)
 
         # Clear Naive setup for KMP
         self.play(
@@ -96,6 +71,18 @@ class NaiveAnimation(StringSearchScene):
             FadeOut(TEXT_LABEL), FadeOut(PATTERN_LABEL),
             FadeOut(naive_title)
         )
+
+    def naive_search(self, text, pattern, text_grid, pattern_grid, pattern_group):
+
+        for i in range(len(text) - len(pattern) + 1):
+            for j in range(len(pattern)):
+                MATCH = text[i+j] == pattern[j]
+                self.highlight_match(text_grid, pattern_grid, i+j, j, MATCH)
+
+            self.wait(0.5)
+            self.reset_colors(text_grid, pattern_grid)
+            self.play(pattern_group.animate.shift(RIGHT * STEP_WIDTH))
+
 
 class KMPAnimation(StringSearchScene):
     def construct(self):
