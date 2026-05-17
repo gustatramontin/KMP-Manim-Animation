@@ -1,5 +1,19 @@
 from manim import *
 
+# Define Text and Pattern
+TEXT_STR = "ABABDABACD"
+PATTERN_STR = "ABACD"
+
+# Create Text Grid
+TEXT_GRID = VGroup(*[Square(side_length=0.6) for _ in TEXT_STR]).arrange(RIGHT, buff=0.1)
+TEXT_CHARS = VGroup(*[Text(char, font_size=24).move_to(square.get_center()) for char, square in zip(TEXT_STR, TEXT_GRID)])
+TEXT_GROUP = VGroup(TEXT_GRID, TEXT_CHARS).move_to(UP * 0.5)
+
+# Create Pattern Grid
+PATTERN_GRID = VGroup(*[Square(side_length=0.6, color=YELLOW) for _ in PATTERN_STR]).arrange(RIGHT, buff=0.1)
+PATTERN_CHARS = VGroup(*[Text(char, font_size=24).move_to(square.get_center()) for char, square in zip(PATTERN_STR, PATTERN_GRID)])
+PATTERN_GROUP = VGroup(PATTERN_GRID, PATTERN_CHARS)
+
 class NaiveVsKMPAnimation(Scene):
     def construct(self):
         # Title
@@ -8,9 +22,6 @@ class NaiveVsKMPAnimation(Scene):
         self.wait(1)
         self.play(title.animate.to_edge(UP, buff=0.5))
 
-        # Define Text and Pattern
-        text_str = "ABABDABACD"
-        pattern_str = "ABACD"
 
         # -------------------------------------------------------------
         # SECTION 1: Naive Algorithm Visualization
@@ -18,59 +29,50 @@ class NaiveVsKMPAnimation(Scene):
         naive_title = Text("1. Naive Algorithm (Brute Force)", font_size=28, color=BLUE).next_to(title, DOWN, buff=0.5)
         self.play(Write(naive_title))
 
-        # Create Text Grid
-        text_grid = VGroup(*[Square(side_length=0.6) for _ in text_str]).arrange(RIGHT, buff=0.1)
-        text_chars = VGroup(*[Text(char, font_size=24).move_to(square.get_center()) for char, square in zip(text_str, text_grid)])
-        text_group = VGroup(text_grid, text_chars).move_to(UP * 0.5)
-
         # Label for Text
-        text_label = Text("Text:", font_size=20).next_to(text_group, LEFT, buff=0.4)
-        self.play(FadeIn(text_group), FadeIn(text_label))
+        text_label = Text("Text:", font_size=20).next_to(TEXT_GROUP, LEFT, buff=0.4)
+        self.play(FadeIn(TEXT_GROUP), FadeIn(text_label))
 
-        # Create Pattern Grid
-        pattern_grid = VGroup(*[Square(side_length=0.6, color=YELLOW) for _ in pattern_str]).arrange(RIGHT, buff=0.1)
-        pattern_chars = VGroup(*[Text(char, font_size=24).move_to(square.get_center()) for char, square in zip(pattern_str, pattern_grid)])
-        pattern_group = VGroup(pattern_grid, pattern_chars)
         
         # Align pattern initially with the start of the text
-        pattern_group.next_to(text_group, DOWN, buff=0.5, aligned_edge=LEFT)
-        pattern_label = Text("Pattern:", font_size=20).next_to(pattern_group, LEFT, buff=0.4)
-        self.play(FadeIn(pattern_group), FadeIn(pattern_label))
+        PATTERN_GROUP.next_to(TEXT_GROUP, DOWN, buff=0.5, aligned_edge=LEFT)
+        pattern_label = Text("Pattern:", font_size=20).next_to(PATTERN_GROUP, LEFT, buff=0.4)
+        self.play(FadeIn(PATTERN_GROUP), FadeIn(pattern_label))
         self.wait(1)
 
         # Naive Simulation steps to show
         # Shift 0: Match A, B, A, Mismatch B vs C
-        self.highlight_match(text_grid, pattern_grid, 0, 0, True)
-        self.highlight_match(text_grid, pattern_grid, 1, 1, True)
-        self.highlight_match(text_grid, pattern_grid, 2, 2, True)
-        self.highlight_match(text_grid, pattern_grid, 3, 3, False) 
+        self.highlight_match(TEXT_GRID, PATTERN_GRID, 0, 0, True)
+        self.highlight_match(TEXT_GRID, PATTERN_GRID, 1, 1, True)
+        self.highlight_match(TEXT_GRID, PATTERN_GRID, 2, 2, True)
+        self.highlight_match(TEXT_GRID, PATTERN_GRID, 3, 3, False) 
         self.wait(1)
         
         # Reset colors
-        self.reset_colors(text_grid, pattern_grid)
+        self.reset_colors(TEXT_GRID, PATTERN_GRID)
 
         # Naive shifts by exactly 1 position
-        step_width = text_grid[1].get_center()[0] - text_grid[0].get_center()[0]
-        self.play(pattern_group.animate.shift(RIGHT * step_width))
+        step_width = TEXT_GRID[1].get_center()[0] - TEXT_GRID[0].get_center()[0]
+        self.play(PATTERN_GROUP.animate.shift(RIGHT * step_width))
         
         # Shift 1: Mismatch immediately (B vs A)
-        self.highlight_match(text_grid, pattern_grid, 1, 0, False)
+        self.highlight_match(TEXT_GRID, PATTERN_GRID, 1, 0, False)
         self.wait(0.5)
-        self.reset_colors(text_grid, pattern_grid)
+        self.reset_colors(TEXT_GRID, PATTERN_GRID)
 
         # Naive shifts by 1 position again
-        self.play(pattern_group.animate.shift(RIGHT * step_width))
+        self.play(PATTERN_GROUP.animate.shift(RIGHT * step_width))
 
         # Shift 2: Mismatch immediately (A vs A, B vs B, D vs A -> Mismatch)
-        self.highlight_match(text_grid, pattern_grid, 2, 0, True)
-        self.highlight_match(text_grid, pattern_grid, 3, 1, True)
-        self.highlight_match(text_grid, pattern_grid, 4, 2, False)
+        self.highlight_match(TEXT_GRID, PATTERN_GRID, 2, 0, True)
+        self.highlight_match(TEXT_GRID, PATTERN_GRID, 3, 1, True)
+        self.highlight_match(TEXT_GRID, PATTERN_GRID, 4, 2, False)
         self.wait(0.5)
-        self.reset_colors(text_grid, pattern_grid)
+        self.reset_colors(TEXT_GRID, PATTERN_GRID)
 
         # Clear Naive setup for KMP
         self.play(
-            FadeOut(text_group), FadeOut(pattern_group), 
+            FadeOut(TEXT_GROUP), FadeOut(PATTERN_GROUP), 
             FadeOut(text_label), FadeOut(pattern_label),
             FadeOut(naive_title)
         )
@@ -82,12 +84,12 @@ class NaiveVsKMPAnimation(Scene):
         self.play(Write(kmp_title))
 
         # Re-create text and pattern groups
-        text_group.move_to(UP * 0.8)
-        pattern_group.next_to(text_group, DOWN, buff=0.4, aligned_edge=LEFT)
-        self.play(FadeIn(text_group), FadeIn(pattern_group), FadeIn(text_label), FadeIn(pattern_label))
+        TEXT_GROUP.move_to(UP * 0.8)
+        PATTERN_GROUP.next_to(TEXT_GROUP, DOWN, buff=0.4, aligned_edge=LEFT)
+        self.play(FadeIn(TEXT_GROUP), FadeIn(PATTERN_GROUP), FadeIn(text_label), FadeIn(pattern_label))
 
         # Show the LPS (Longest Prefix Suffix) / Failure Function table
-        lps_title = Text("LPS Table for 'ABACD':", font_size=18).next_to(pattern_group, DOWN, buff=0.4, aligned_edge=LEFT)
+        lps_title = Text("LPS Table for 'ABACD':", font_size=18).next_to(PATTERN_GROUP, DOWN, buff=0.4, aligned_edge=LEFT)
         lps_table = MobjectTable(
             [[Text("A"), Text("B"), Text("A"), Text("C"), Text("D")],
              [Text("0"), Text("0"), Text("1"), Text("0"), Text("0")]],
@@ -99,10 +101,10 @@ class NaiveVsKMPAnimation(Scene):
         self.wait(1)
 
         # Step 0: Match A, B, A, Mismatch at index 3 (B vs C)
-        self.highlight_match(text_grid, pattern_grid, 0, 0, True)
-        self.highlight_match(text_grid, pattern_grid, 1, 1, True)
-        self.highlight_match(text_grid, pattern_grid, 2, 2, True)
-        self.highlight_match(text_grid, pattern_grid, 3, 3, False)
+        self.highlight_match(TEXT_GRID, PATTERN_GRID, 0, 0, True)
+        self.highlight_match(TEXT_GRID, PATTERN_GRID, 1, 1, True)
+        self.highlight_match(TEXT_GRID, PATTERN_GRID, 2, 2, True)
+        self.highlight_match(TEXT_GRID, PATTERN_GRID, 3, 3, False)
         self.wait(1)
 
         # KMP Logic Explanation
@@ -111,19 +113,19 @@ class NaiveVsKMPAnimation(Scene):
         self.play(Write(explanation))
         self.wait(2)
 
-        self.reset_colors(text_grid, pattern_grid)
+        self.reset_colors(TEXT_GRID, PATTERN_GRID)
         
         # Smart Shift: KMP skips the redundant check. 
         # Instead of shifting by 1, it shifts by (mismatched_index - LPS[mismatched_index - 1]) -> 3 - 1 = 2 slots.
         self.play(
-            pattern_group.animate.shift(RIGHT * (step_width * 2)),
+            PATTERN_GROUP.animate.shift(RIGHT * (step_width * 2)),
             FadeOut(explanation)
         )
 
         # Now check after smart shift: Text index 3 ('B') vs Pattern index 1 ('B')
-        self.highlight_match(text_grid, pattern_grid, 3, 1, True)
+        self.highlight_match(TEXT_GRID, PATTERN_GRID, 3, 1, True)
         self.wait(1)
-        self.reset_colors(text_grid, pattern_grid)
+        self.reset_colors(TEXT_GRID, PATTERN_GRID)
         
         # End scene gracefully
         self.play(FadeOut(*self.mobjects))
