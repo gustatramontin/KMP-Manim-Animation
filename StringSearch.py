@@ -1,15 +1,24 @@
 from manim import *
 
+BACKGROUND_COLOR = WHITE
+HIGHLIGHT_COLOR = "#e91d63"
+SECONDARY_COLOR = "#1976d2"
+TEXT_COLOR = "#424242"
+
+config.background_color = BACKGROUND_COLOR
+Text.set_default(color=TEXT_COLOR)
+MathTex.set_default(color=TEXT_COLOR)
 # Define Text and Pattern
 TEXT_STR = "abc1*abc1*abc2"
 PATTERN_STR = "abc1*abc2"
 
 # Create Text Grid
-TEXT_GRID = VGroup(*[Square(side_length=0.6) for _ in TEXT_STR]).arrange(RIGHT, buff=0.1)
+TEXT_GRID = VGroup(*[Square(side_length=0.6, color=BLACK) for _ in TEXT_STR]).arrange(RIGHT, buff=0.1)
 TEXT_CHARS = VGroup(*[Text(char, font_size=24).move_to(square.get_center()) for char, square in zip(TEXT_STR, TEXT_GRID)])
-TEXT_GROUP = VGroup(TEXT_GRID, TEXT_CHARS).move_to(UP * 0.5)
 
+TEXT_GROUP = VGroup(TEXT_GRID, TEXT_CHARS)#.move_to(UP * 0.5)
 TEXT_LABEL = Text("Text:", font_size=20).next_to(TEXT_GROUP, LEFT, buff=0.4)
+
 
 # Create Pattern Grid
 PATTERN_GRID = VGroup(*[Square(side_length=0.6, color=YELLOW) for _ in PATTERN_STR]).arrange(RIGHT, buff=0.1)
@@ -21,7 +30,7 @@ PATTERN_GROUP.next_to(TEXT_GROUP, DOWN, buff=0.5, aligned_edge=LEFT)
 PATTERN_LABEL = Text("Pattern:", font_size=20).next_to(PATTERN_GROUP, LEFT, buff=0.4)
 STEP_WIDTH = TEXT_GRID[1].get_center()[0] - TEXT_GRID[0].get_center()[0]
 
-TITLE = Text("String Matching: Naive vs KMP", font_size=40)
+TITLE = Text("String Matching: Naive vs KMP", font_size=40, color=HIGHLIGHT_COLOR)
 
 class StringSearchScene(Scene):
     def play_title(self):
@@ -31,10 +40,10 @@ class StringSearchScene(Scene):
         self.play(TITLE.animate.to_edge(UP, buff=0.5))
     # Helper function to animate block highlights
     def highlight_match(self, text_grid, pattern_grid, t_idx, p_idx, is_match):
-        color = GREEN if is_match else RED
+        color = GREEN if is_match else HIGHLIGHT_COLOR
         self.play(
-            text_grid[t_idx].animate.set_fill(color, opacity=0.5),
-            pattern_grid[p_idx].animate.set_fill(color, opacity=0.5),
+            text_grid[t_idx].animate.set_fill(color, opacity=1),
+            pattern_grid[p_idx].animate.set_fill(color, opacity=1),
             run_time=0.4
         )
 
@@ -52,7 +61,7 @@ class NaiveAnimation(StringSearchScene):
         # -------------------------------------------------------------
         # SECTION 1: Naive Algorithm Visualization
         # -------------------------------------------------------------
-        naive_title = Text("1. Naive Algorithm (Brute Force)", font_size=28, color=BLUE).next_to(TITLE, DOWN, buff=0.5)
+        naive_title = Text("1. Naive Algorithm (Brute Force)", font_size=28, color=SECONDARY_COLOR).next_to(TITLE, DOWN, buff=0.5)
         self.play(Write(naive_title))
 
         # Label for Text
@@ -87,16 +96,16 @@ class KMPAnimation(StringSearchScene):
         # -------------------------------------------------------------
         # SECTION 2: KMP Algorithm Visualization
         # -------------------------------------------------------------
-        kmp_title = Text("2. Knuth-Morris-Pratt (KMP) Algorithm", font_size=28, color=GREEN).next_to(TITLE, DOWN, buff=0.5)
+        kmp_title = Text("2. Knuth-Morris-Pratt (KMP) Algorithm", font_size=28, color=SECONDARY_COLOR).next_to(TITLE, DOWN, buff=0.5)
         self.play(Write(kmp_title))
 
         # Re-create text and pattern groups
-        TEXT_GROUP.move_to(UP * 0.8)
+        #TEXT_GROUP.move_to(UP * 0.8)
         #PATTERN_GROUP.next_to(TEXT_GROUP, DOWN, buff=0.4, aligned_edge=LEFT)
         self.play(FadeIn(TEXT_GROUP), FadeIn(PATTERN_GROUP), FadeIn(TEXT_LABEL), FadeIn(PATTERN_LABEL))
 
         # Show the LPS (Longest Prefix Suffix) / Failure Function table
-        lps_title = Text(f"LPS Table for '{PATTERN_STR}':", font_size=18).next_to(PATTERN_GROUP, DOWN, buff=0.4, aligned_edge=LEFT)
+        lps_title = Text(f"LPS Table for '{PATTERN_STR}':", font_size=18).next_to(PATTERN_GROUP, DOWN*2, buff=0.4, aligned_edge=LEFT)
 
         _lps = self.make_lps(PATTERN_STR)
         lps_table = MobjectTable(
@@ -104,6 +113,7 @@ class KMPAnimation(StringSearchScene):
                  list(map(lambda x: Text(str(x)), _lps))
                  ],
             row_labels=[Text("Char"), Text("LPS")],
+            line_config={"color": TEXT_COLOR},
             include_outer_lines=True
         ).scale(0.4).next_to(lps_title, RIGHT, buff=0.4)
         self.play(FadeIn(lps_title), FadeIn(lps_table))
